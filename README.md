@@ -4,8 +4,8 @@
 > Route internal services cleanly over a shared Docker bridge network, resolve private `*.home.arpa` domains via Tailscale Split DNS, and keep admin surfaces off `0.0.0.0`.
 
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Nginx Proxy Manager](https://img.shields.io/badge/Nginx_Proxy_Manager-v2-F15833?style=flat-square&logo=nginx&logoColor=white)](https://nginxproxymanager.com/)
-[![AdGuard Home](https://img.shields.io/badge/AdGuard_Home-v0.107-68BC71?style=flat-square&logo=adguard&logoColor=white)](https://adguard.com/en/adguard-home/overview.html)
+[![Nginx Proxy Manager](https://img.shields.io/badge/Nginx_Proxy_Manager-v2.14.0-F15833?style=flat-square&logo=nginx&logoColor=white)](https://nginxproxymanager.com/)
+[![AdGuard Home](https://img.shields.io/badge/AdGuard_Home-v1.0.1-68BC71?style=flat-square&logo=adguard&logoColor=white)](https://adguard.com/en/adguard-home/overview.html)
 [![Self-Hosted](https://img.shields.io/badge/Self--Hosted-Ready-blueviolet?style=flat-square)]()
 
 ---
@@ -16,8 +16,8 @@ This repository provides the **foundational ingress and internal DNS gateway** f
 
 | Component | Image | Role |
 | :--- | :--- | :--- |
-| **Nginx Proxy Manager (NPM)** | `jc21/nginx-proxy-manager:2` | Reverse proxy with a web UI for TLS termination, host-based routing, WebSocket proxying, and access control across containers attached to `gateway_net`. |
-| **AdGuard Home** | `adguard/adguardhome:v0.107` | Internal DNS resolver providing network-level ad/tracker filtering and wildcard DNS rewrites (`*.home.arpa`) over Tailscale Split DNS. |
+| **Nginx Proxy Manager (NPM)** | `jc21/nginx-proxy-manager:2.14.0` | Reverse proxy with a web UI for TLS termination, host-based routing, WebSocket proxying, and access control across containers attached to `gateway_net`. |
+| **AdGuard Home** | `adguard/adguardhome:v1.0.1` | Internal DNS resolver providing network-level ad/tracker filtering and wildcard DNS rewrites (`*.home.arpa`) over Tailscale Split DNS. |
 
 Together, they form a lightweight, auditable control plane that lets you reach internal web apps and self-hosted tools by domain name over a private VPN—without exposing admin ports to the public internet or conflicting with existing host services.
 
@@ -114,9 +114,10 @@ For a brand-new installation, temporarily uncomment the port `3000` line under `
       - "${ADMIN_BIND_IP:-127.0.0.1}:3000:3000/tcp"
 ```
 
-Start the stack and verify container status:
+Pull the pinned images first (helps separate registry/tag issues from host port conflicts), then start the stack and verify container status:
 
 ```bash
+docker compose pull
 docker compose up -d
 docker compose ps
 docker compose logs -f
@@ -266,7 +267,7 @@ To keep the gateway stable alongside active workloads on a low-RAM VM (such as 4
 
 | Guardrail | NPM (`nginx-proxy-manager`) | AdGuard Home (`adguard-home`) | Purpose |
 | :--- | :---: | :---: | :--- |
-| **Pinned Image Tag** | `jc21/nginx-proxy-manager:2` | `adguard/adguardhome:v0.107` | Prevents silent breaking changes on `docker compose pull`. |
+| **Pinned Image Tag** | `jc21/nginx-proxy-manager:2.14.0` | `adguard/adguardhome:v1.0.1` | Prevents silent breaking changes on `docker compose pull`. |
 | **Restart Policy** | `unless-stopped` | `unless-stopped` | Automatically recovers after VM reboots or transient crashes. |
 | **Memory Limit (`mem_limit`)** | `256m` | `128m` | Caps memory growth and prevents OOM events on small VMs. |
 | **Log Rotation (`json-file`)** | `10m` × `3` files | `10m` × `3` files | Bounds Docker container logs to prevent disk exhaustion. |

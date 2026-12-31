@@ -1,6 +1,6 @@
 services:
   npm:
-    image: jc21/nginx-proxy-manager:2
+    image: jc21/nginx-proxy-manager:2.14.0
     container_name: nginx-proxy-manager
     restart: unless-stopped
     ports:
@@ -20,7 +20,7 @@ services:
         max-file: "3"
 
   adguardhome:
-    image: adguard/adguardhome:v0.107
+    image: adguard/adguardhome:v1.0.1
     container_name: adguard-home
     restart: unless-stopped
     ports:
@@ -28,7 +28,7 @@ services:
       - "${TAILSCALE_IP:-127.0.0.1}:53:53/udp"
       - "${ADMIN_BIND_IP:-127.0.0.1}:${ADGUARD_UI_PORT:-8085}:80/tcp"
       # Enable ONLY during first-time setup wizard, then comment out again:
-      # - "${ADMIN_BIND_IP:-127.0.0.1}:3000:3000/tcp"
+      - "${ADMIN_BIND_IP:-127.0.0.1}:3000:3000/tcp"
     volumes:
       - ./adguard/work:/opt/adguardhome/work
       - ./adguard/conf:/opt/adguardhome/conf
