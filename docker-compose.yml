@@ -1,26 +1,47 @@
 services:
   npm:
-    image: 'jc21/nginx-proxy-manager:latest'
+    image: jc21/nginx-proxy-manager:2
     container_name: nginx-proxy-manager
     restart: unless-stopped
     ports:
-      - '80:80'      
-      - '443:443'    
-      - '81:81'     
+      - "${TAILSCALE_IP:-0.0.0.0}:80:80"
+      - "${TAILSCALE_IP:-0.0.0.0}:443:443"
+      - "${ADMIN_BIND_IP:-127.0.0.1}:81:81"
     volumes:
       - ./npm/data:/data
       - ./npm/letsencrypt:/etc/letsencrypt
+    networks:
+      - gateway_net
+    mem_limit: 256m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-  # --- ADGUARD HOME ---
   adguardhome:
-    image: 'adguard/adguardhome:latest'
+    image: adguard/adguardhome:v0.107
     container_name: adguard-home
     restart: unless-stopped
     ports:
-      - '53:53/tcp'      
-      - '53:53/udp'     
-      - '3000:3000/tcp'  
-      - '8080:80/tcp'    
+      - "${TAILSCALE_IP:-127.0.0.1}:53:53/tcp"
+      - "${TAILSCALE_IP:-127.0.0.1}:53:53/udp"
+      - "${ADMIN_BIND_IP:-127.0.0.1}:${ADGUARD_UI_PORT:-8085}:80/tcp"
+      # Enable ONLY during first-time setup wizard, then comment out again:
+      # - "${ADMIN_BIND_IP:-127.0.0.1}:3000:3000/tcp"
     volumes:
       - ./adguard/work:/opt/adguardhome/work
       - ./adguard/conf:/opt/adguardhome/conf
+    networks:
+      - gateway_net
+    mem_limit: 128m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  gateway_net:
+    name: gateway_net
+    driver: bridge
